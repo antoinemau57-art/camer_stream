@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}{% if edit_mode %}Modifier{% else %}Ajouter{% endif %} une musique - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="mb-4">
+                <a href="{{ url_for('admin.admin_index') }}" class="text-muted"><i class="bi bi-arrow-left"></i> Retour</a>
+            </div>
+            
+            <div class="card bg-dark" style="border-color: #9b59b6;">
+                <div class="card-header text-white py-3" style="background: linear-gradient(135deg, #9b59b6, #8e44ad);">
+                    <h4 class="mb-0"><i class="bi bi-music-note-beamed"></i> {% if edit_mode %}Modifier{% else %}Ajouter{% endif %} une musique</h4>
+                </div>
+                
+                <div class="card-body p-4">
+                    <form method="POST" novalidate>
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-4">
+                            <label class="form-label text-white fw-bold">Titre *</label>
+                            {{ form.titre(class="form-control form-control-lg bg-secondary text-white border-0", placeholder="Ex: Soul Makossa") }}
+                            {% for error in form.titre.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label text-white fw-bold">Artiste *</label>
+                                {{ form.artiste(class="form-control bg-secondary text-white border-0", placeholder="Ex: Manu Dibango") }}
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label text-white fw-bold">Genre *</label>
+                                {{ form.genre(class="form-select bg-secondary text-white border-0") }}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-4 mb-4">
+                                <label class="form-label text-white fw-bold">Langue *</label>
+                                {{ form.langue(class="form-control bg-secondary text-white border-0", placeholder="Français") }}
+                            </div>
+                            <div class="col-md-4 mb-4">
+                                <label class="form-label text-white fw-bold">Année *</label>
+                                {{ form.annee(class="form-control bg-secondary text-white border-0", placeholder="2024") }}
+                            </div>
+                            <div class="col-md-4 mb-4">
+                                <label class="form-label text-white fw-bold">Album</label>
+                                {{ form.album(class="form-control bg-secondary text-white border-0") }}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label text-white fw-bold">Durée</label>
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <div class="input-group">
+                                            {{ form.duree_min(class="form-control bg-secondary text-white border-0") }}
+                                            <span class="input-group-text bg-dark text-muted border-0">min</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="input-group">
+                                            {{ form.duree_sec(class="form-control bg-secondary text-white border-0") }}
+                                            <span class="input-group-text bg-dark text-muted border-0">sec</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label text-white fw-bold">Prix (FCFA) *</label>
+                                <div class="input-group">
+                                    {{ form.prix(class="form-control bg-secondary text-white border-0") }}
+                                    <span class="input-group-text text-white border-0" style="background: #9b59b6;">FCFA</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label text-white fw-bold">Description</label>
+                            {{ form.description(class="form-control bg-secondary text-white border-0", rows="3") }}
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label text-white fw-bold">URL de la pochette</label>
+                            {{ form.image_url(class="form-control bg-secondary text-white border-0", placeholder="https://...") }}
+                        </div>
+                        
+                        <div class="d-flex gap-3 mt-5">
+                            <button type="submit" class="btn btn-lg flex-grow-1" style="background: linear-gradient(135deg, #9b59b6, #8e44ad); color: white;">
+                                {{ form.submit.label.text }}
+                            </button>
+                            <a href="{{ url_for('admin.admin_index') }}" class="btn btn-outline-secondary btn-lg">Annuler</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            {% if edit_mode %}
+            <div class="card bg-dark border-secondary mt-4">
+                <div class="card-body p-4">
+                    <h5 class="text-danger"><i class="bi bi-exclamation-triangle"></i> Zone de danger</h5>
+                    <form action="{{ url_for('admin.delete_musique', id=musique.id) }}" method="POST" onsubmit="return confirm('Supprimer cette musique ?');">
+                        <button type="submit" class="btn btn-outline-danger mt-2"><i class="bi bi-trash"></i> Supprimer</button>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

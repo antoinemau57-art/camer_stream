@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Films - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="bi bi-camera-reels text-danger"></i> Catalogue Films</h1>
+    </div>
+    
+    <!-- Filtres -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Genre</label>
+                    <select name="genre" class="form-select" onchange="this.form.submit()">
+                        <option value="">Tous les genres</option>
+                        {% for genre in genres %}
+                        <option value="{{ genre }}" {% if current_genre == genre %}selected{% endif %}>{{ genre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Origine</label>
+                    <select name="origine" class="form-select" onchange="this.form.submit()">
+                        <option value="">Toutes origines</option>
+                        {% for origine in origines %}
+                        <option value="{{ origine }}" {% if current_origine == origine %}selected{% endif %}>{{ origine }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <a href="{{ url_for('main.films') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle"></i> Réinitialiser
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Liste des films -->
+    <div class="row g-4">
+        {% for film in films.items %}
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 content-card">
+                <div class="card-img-top text-center py-4 bg-secondary text-white">
+                    <span style="font-size: 4rem;">🎬</span>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title">{{ film.titre }}</h5>
+                    <p class="card-text">
+                        <span class="badge bg-danger">{{ film.genre }}</span>
+                        <span class="badge bg-secondary">{{ film.origine }}</span>
+                    </p>
+                    <p class="card-text small text-muted">
+                        <i class="bi bi-person"></i> {{ film.realisateur }}<br>
+                        <i class="bi bi-calendar"></i> {{ film.annee }}
+                        {% if film.duree_min %}
+                        • <i class="bi bi-clock"></i> {{ film.duree_min }} min
+                        {% endif %}
+                    </p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-warning">
+                            <i class="bi bi-star-fill"></i> {{ film.note_moyenne }}
+                            <small class="text-muted">({{ film.nb_notes }})</small>
+                        </span>
+                        <span class="text-success fw-bold">{{ film.prix }} FCFA</span>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent">
+                    <a href="{{ url_for('main.film_detail', id=film.id) }}" class="btn btn-danger w-100">
+                        <i class="bi bi-play-circle"></i> Voir détails
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12">
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i> Aucun film trouvé avec ces critères.
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Pagination -->
+    {% if films.pages > 1 %}
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if films.has_prev %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('main.films', page=films.prev_num, genre=current_genre, origine=current_origine) }}">
+                    <i class="bi bi-chevron-left"></i> Précédent
+                </a>
+            </li>
+            {% endif %}
+            
+            {% for page_num in films.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                {% if page_num %}
+                <li class="page-item {% if page_num == films.page %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('main.films', page=page_num, genre=current_genre, origine=current_origine) }}">
+                        {{ page_num }}
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled"><span class="page-link">...</span></li>
+                {% endif %}
+            {% endfor %}
+            
+            {% if films.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('main.films', page=films.next_num, genre=current_genre, origine=current_origine) }}">
+                    Suivant <i class="bi bi-chevron-right"></i>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

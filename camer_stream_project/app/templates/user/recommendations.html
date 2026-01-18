@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}Mes Recommandations - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="mb-4"><i class="bi bi-stars text-warning"></i> Vos Recommandations Personnalisées</h1>
+    
+    <div class="alert alert-info">
+        <i class="bi bi-cpu"></i> Ces recommandations sont générées par notre système hybride combinant 
+        <strong>Apriori (40%)</strong>, <strong>Content-Based (35%)</strong> et <strong>K-Means (25%)</strong>.
+    </div>
+    
+    <!-- Films Recommandés -->
+    <h2 class="mt-5 mb-4"><i class="bi bi-camera-reels text-danger"></i> Films Recommandés</h2>
+    {% if recommendations.films %}
+    <div class="row g-4">
+        {% for rec in recommendations.films %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 bg-dark text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 class="card-title">{{ rec.content.titre }}</h5>
+                        <span class="badge bg-danger">{{ (rec.score * 100)|int }}%</span>
+                    </div>
+                    <p class="text-muted small">{{ rec.content.genre }} • {{ rec.content.origine }} • {{ rec.content.annee }}</p>
+                    <p class="text-success small"><i class="bi bi-lightbulb"></i> {{ rec.reason }}</p>
+                    {% if rec.algorithms %}
+                    <div class="mb-2">
+                        {% for algo in rec.algorithms %}
+                        <span class="badge {% if algo == 'Apriori' %}bg-danger{% elif algo == 'Content-Based' %}bg-primary{% else %}bg-success{% endif %} me-1">{{ algo }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-warning"><i class="bi bi-star-fill"></i> {{ rec.content.note_moyenne }}</span>
+                        <span class="text-success">{{ rec.content.prix }} FCFA</span>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent">
+                    <a href="{{ url_for('main.film_detail', id=rec.content.id) }}" class="btn btn-danger w-100">Voir détails</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-secondary">Pas encore de recommandations de films. Interagissez avec le catalogue !</div>
+    {% endif %}
+    
+    <!-- Musiques Recommandées -->
+    <h2 class="mt-5 mb-4"><i class="bi bi-music-note-beamed text-info"></i> Musiques Recommandées</h2>
+    {% if recommendations.musiques %}
+    <div class="row g-4">
+        {% for rec in recommendations.musiques %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 bg-dark text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 class="card-title">{{ rec.content.titre }}</h5>
+                        <span class="badge bg-info">{{ (rec.score * 100)|int }}%</span>
+                    </div>
+                    <p class="text-info">{{ rec.content.artiste }}</p>
+                    <p class="text-muted small">{{ rec.content.genre }}</p>
+                    <p class="text-success small"><i class="bi bi-lightbulb"></i> {{ rec.reason }}</p>
+                    {% if rec.algorithms %}
+                    <div class="mb-2">
+                        {% for algo in rec.algorithms %}
+                        <span class="badge {% if algo == 'Apriori' %}bg-danger{% elif algo == 'Content-Based' %}bg-primary{% else %}bg-success{% endif %} me-1">{{ algo }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer bg-transparent">
+                    <a href="{{ url_for('main.musique_detail', id=rec.content.id) }}" class="btn btn-info w-100">Écouter</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-secondary">Pas encore de recommandations musicales.</div>
+    {% endif %}
+    
+    <!-- Détail par Algorithme -->
+    <h2 class="mt-5 mb-4"><i class="bi bi-diagram-3"></i> Détail par Algorithme</h2>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card border-danger h-100">
+                <div class="card-header bg-danger text-white"><i class="bi bi-link-45deg"></i> Apriori (40%)</div>
+                <div class="card-body">
+                    <p class="small text-muted">Basé sur les patterns de co-consommation</p>
+                    {% if apriori_recs.films %}
+                    <ul class="list-unstyled">
+                        {% for rec in apriori_recs.films[:3] %}
+                        <li class="mb-1">🎬 {{ rec.content.titre }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-primary h-100">
+                <div class="card-header bg-primary text-white"><i class="bi bi-bullseye"></i> Content-Based (35%)</div>
+                <div class="card-body">
+                    <p class="small text-muted">Basé sur la similarité des contenus</p>
+                    {% if content_recs.films %}
+                    <ul class="list-unstyled">
+                        {% for rec in content_recs.films[:3] %}
+                        <li class="mb-1">🎬 {{ rec.content.titre }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-success h-100">
+                <div class="card-header bg-success text-white"><i class="bi bi-people"></i> Clustering (25%)</div>
+                <div class="card-body">
+                    <p class="small text-muted">Basé sur vos utilisateurs similaires</p>
+                    {% if clustering_recs.films %}
+                    <ul class="list-unstyled">
+                        {% for rec in clustering_recs.films[:3] %}
+                        <li class="mb-1">🎬 {{ rec.content.titre }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

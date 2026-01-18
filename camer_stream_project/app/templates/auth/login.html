@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Connexion - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-4">
+            <div class="card shadow">
+                <div class="card-body p-4">
+                    <div class="text-center mb-4">
+                        <h2><i class="bi bi-film text-danger"></i> {{ app_name }}</h2>
+                        <p class="text-muted">Connectez-vous à votre compte</p>
+                    </div>
+                    
+                    <form method="POST" action="{{ url_for('auth.login') }}">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">{{ form.email.label.text }}</label>
+                            {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), placeholder="votre@email.cm") }}
+                            {% for error in form.email.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">{{ form.password.label.text }}</label>
+                            {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""), placeholder="••••••••") }}
+                            {% for error in form.password.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="mb-3 form-check">
+                            {{ form.remember_me(class="form-check-input") }}
+                            <label class="form-check-label">{{ form.remember_me.label.text }}</label>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-danger w-100 mb-3">
+                            <i class="bi bi-box-arrow-in-right"></i> Se connecter
+                        </button>
+                    </form>
+                    
+                    <hr>
+                    
+                    <p class="text-center text-muted mb-0">
+                        Pas encore de compte ? 
+                        <a href="{{ url_for('auth.register') }}" class="text-danger">S'inscrire</a>
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Info compte démo -->
+            <div class="card mt-3 bg-light">
+                <div class="card-body text-center">
+                    <small class="text-muted">
+                        <i class="bi bi-info-circle"></i> Compte de démonstration :<br>
+                        <code>demo@camerstream.cm</code> / <code>demo123</code>
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

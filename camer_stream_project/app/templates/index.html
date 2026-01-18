@@ -1,0 +1,284 @@
+{% extends "base.html" %}
+
+{% block title %}Accueil - {{ app_name }}{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section bg-gradient-dark text-white py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-3">
+                    <i class="bi bi-film text-danger"></i> Bienvenue sur {{ app_name }}
+                </h1>
+                <p class="lead mb-4">
+                    Découvrez le meilleur du cinéma et de la musique camerounaise. 
+                    Notre système de recommandation intelligent vous propose des contenus 
+                    personnalisés basés sur vos goûts.
+                </p>
+                {% if not current_user.is_authenticated %}
+                <div class="d-flex gap-3">
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-danger btn-lg">
+                        <i class="bi bi-person-plus"></i> Créer un compte
+                    </a>
+                    <a href="{{ url_for('main.films') }}" class="btn btn-outline-light btn-lg">
+                        <i class="bi bi-play-circle"></i> Explorer
+                    </a>
+                </div>
+                {% else %}
+                <div class="d-flex gap-3">
+                    <a href="{{ url_for('main.recommendations') }}" class="btn btn-danger btn-lg">
+                        <i class="bi bi-stars"></i> Mes Recommandations
+                    </a>
+                    <a href="{{ url_for('main.films') }}" class="btn btn-outline-light btn-lg">
+                        <i class="bi bi-collection-play"></i> Catalogue
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+            <div class="col-lg-6 text-center">
+                <div class="hero-icons">
+                    <span class="display-1">🎬</span>
+                    <span class="display-1">🎵</span>
+                    <span class="display-1">🇨🇲</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="py-4 bg-dark">
+    <div class="container">
+        <div class="row text-center text-white">
+            <div class="col-md-3">
+                <h3 class="text-danger">500+</h3>
+                <p class="mb-0">Films</p>
+            </div>
+            <div class="col-md-3">
+                <h3 class="text-danger">1000+</h3>
+                <p class="mb-0">Musiques</p>
+            </div>
+            <div class="col-md-3">
+                <h3 class="text-danger">3</h3>
+                <p class="mb-0">Algorithmes IA</p>
+            </div>
+            <div class="col-md-3">
+                <h3 class="text-danger">100%</h3>
+                <p class="mb-0">Personnalisé</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if current_user.is_authenticated and recommendations %}
+<!-- Recommandations Personnalisées -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="mb-4">
+            <i class="bi bi-stars text-warning"></i> Recommandé pour vous
+        </h2>
+        
+        {% if recommendations.films %}
+        <h4 class="text-muted mb-3"><i class="bi bi-camera-reels"></i> Films</h4>
+        <div class="row g-4 mb-5">
+            {% for rec in recommendations.films[:4] %}
+            <div class="col-md-6 col-lg-3">
+                <div class="card bg-dark text-white h-100 content-card">
+                    <div class="card-img-top text-center py-4 bg-secondary">
+                        <span style="font-size: 4rem;">🎬</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title mb-0">{{ rec.content.titre }}</h5>
+                            <span class="badge bg-danger">{{ (rec.score * 100)|int }}%</span>
+                        </div>
+                        <p class="card-text small text-muted">
+                            {{ rec.content.genre }} • {{ rec.content.origine }}
+                        </p>
+                        <p class="card-text small text-success">
+                            <i class="bi bi-lightbulb"></i> {{ rec.reason }}
+                        </p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-warning">
+                                {% for i in range(5) %}
+                                    {% if i < rec.content.note_moyenne|int %}
+                                    <i class="bi bi-star-fill"></i>
+                                    {% else %}
+                                    <i class="bi bi-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </span>
+                            <a href="{{ url_for('main.film_detail', id=rec.content.id) }}" class="btn btn-sm btn-outline-danger">
+                                Voir
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        {% if recommendations.musiques %}
+        <h4 class="text-muted mb-3"><i class="bi bi-music-note-beamed"></i> Musiques</h4>
+        <div class="row g-4">
+            {% for rec in recommendations.musiques[:4] %}
+            <div class="col-md-6 col-lg-3">
+                <div class="card bg-dark text-white h-100 content-card">
+                    <div class="card-img-top text-center py-4 bg-secondary">
+                        <span style="font-size: 4rem;">🎵</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title mb-0">{{ rec.content.titre }}</h5>
+                            <span class="badge bg-purple">{{ (rec.score * 100)|int }}%</span>
+                        </div>
+                        <p class="card-text small text-info">{{ rec.content.artiste }}</p>
+                        <p class="card-text small text-muted">{{ rec.content.genre }}</p>
+                        <p class="card-text small text-success">
+                            <i class="bi bi-lightbulb"></i> {{ rec.reason }}
+                        </p>
+                        <a href="{{ url_for('main.musique_detail', id=rec.content.id) }}" class="btn btn-sm btn-outline-info">
+                            Écouter
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        <div class="text-center mt-4">
+            <a href="{{ url_for('main.recommendations') }}" class="btn btn-danger">
+                <i class="bi bi-arrow-right"></i> Voir toutes mes recommandations
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Films Populaires -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="bi bi-fire text-danger"></i> Films Populaires</h2>
+            <a href="{{ url_for('main.films') }}" class="btn btn-outline-dark">
+                Voir tout <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+        <div class="row g-4">
+            {% for film in films_populaires %}
+            <div class="col-md-6 col-lg-2">
+                <div class="card h-100 content-card">
+                    <div class="card-img-top text-center py-3 bg-secondary text-white">
+                        <span style="font-size: 3rem;">🎬</span>
+                    </div>
+                    <div class="card-body">
+                        <h6 class="card-title">{{ film.titre }}</h6>
+                        <p class="card-text small text-muted">{{ film.genre }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-warning">
+                                <i class="bi bi-star-fill"></i> {{ film.note_moyenne }}
+                            </small>
+                            <small class="text-success fw-bold">{{ film.prix }} F</small>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <a href="{{ url_for('main.film_detail', id=film.id) }}" class="btn btn-sm btn-dark w-100">
+                            Détails
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Musiques Populaires -->
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="bi bi-music-note-list text-info"></i> Musiques Tendances</h2>
+            <a href="{{ url_for('main.musiques') }}" class="btn btn-outline-dark">
+                Voir tout <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+        <div class="row g-4">
+            {% for musique in musiques_populaires %}
+            <div class="col-md-6 col-lg-2">
+                <div class="card h-100 content-card">
+                    <div class="card-img-top text-center py-3 bg-info text-white">
+                        <span style="font-size: 3rem;">🎵</span>
+                    </div>
+                    <div class="card-body">
+                        <h6 class="card-title">{{ musique.titre }}</h6>
+                        <p class="card-text small text-info">{{ musique.artiste }}</p>
+                        <p class="card-text small text-muted">{{ musique.genre }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-warning">
+                                <i class="bi bi-star-fill"></i> {{ musique.note_moyenne }}
+                            </small>
+                            <small class="text-success fw-bold">{{ musique.prix }} F</small>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <a href="{{ url_for('main.musique_detail', id=musique.id) }}" class="btn btn-sm btn-info w-100">
+                            Écouter
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Section Algorithmes -->
+<section class="py-5 bg-dark text-white">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2><i class="bi bi-cpu"></i> Notre Technologie</h2>
+            <p class="lead text-muted">Un système de recommandation hybride basé sur 3 algorithmes de Data Mining</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card bg-danger text-white h-100">
+                    <div class="card-body text-center">
+                        <i class="bi bi-link-45deg display-4 mb-3"></i>
+                        <h4>Apriori</h4>
+                        <p class="small">Règles d'association : "Les utilisateurs qui ont aimé X ont aussi aimé Y"</p>
+                        <span class="badge bg-light text-danger">Poids: 40%</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card bg-primary text-white h-100">
+                    <div class="card-body text-center">
+                        <i class="bi bi-bullseye display-4 mb-3"></i>
+                        <h4>Content-Based</h4>
+                        <p class="small">Filtrage par contenu basé sur la similarité cosinus des caractéristiques</p>
+                        <span class="badge bg-light text-primary">Poids: 35%</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card bg-success text-white h-100">
+                    <div class="card-body text-center">
+                        <i class="bi bi-people display-4 mb-3"></i>
+                        <h4>K-Means</h4>
+                        <p class="small">Clustering d'utilisateurs pour recommander ce que vos "voisins" ont aimé</p>
+                        <span class="badge bg-light text-success">Poids: 25%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="text-center mt-4">
+            <a href="{{ url_for('main.algorithms') }}" class="btn btn-outline-light">
+                <i class="bi bi-info-circle"></i> En savoir plus
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

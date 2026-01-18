@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}Comment ça marche - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="text-center mb-5"><i class="bi bi-cpu"></i> Notre Système de Recommandation</h1>
+    
+    <div class="alert alert-info text-center mb-5">
+        <h5>Projet de Data Mining - Master MASI</h5>
+        <p class="mb-0">Encadré par M. Mohamed NEMICHE - Faculté des Sciences d'Agadir</p>
+    </div>
+    
+    <!-- Vue d'ensemble -->
+    <div class="card mb-5">
+        <div class="card-header bg-dark text-white"><h4 class="mb-0">📊 Approche Hybride</h4></div>
+        <div class="card-body">
+            <p class="lead">Notre système combine trois algorithmes complémentaires pour générer des recommandations personnalisées :</p>
+            <div class="bg-light p-3 rounded text-center">
+                <code class="fs-5">Score_Final = (Apriori × 0.40) + (Content-Based × 0.35) + (Clustering × 0.25)</code>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Les 3 algorithmes -->
+    <div class="row g-4 mb-5">
+        <!-- Apriori -->
+        <div class="col-lg-4">
+            <div class="card h-100 border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0"><i class="bi bi-link-45deg"></i> Algorithme Apriori</h5>
+                    <span class="badge bg-light text-danger">Poids: 40%</span>
+                </div>
+                <div class="card-body">
+                    <h6>Principe</h6>
+                    <p>Découverte de règles d'association : <em>"Les utilisateurs qui ont regardé X ont aussi regardé Y"</em></p>
+                    
+                    <h6>Métriques</h6>
+                    <ul class="small">
+                        <li><strong>Support</strong> : Fréquence du pattern (min: 5%)</li>
+                        <li><strong>Confiance</strong> : Fiabilité de la règle (min: 50%)</li>
+                        <li><strong>Lift</strong> : Force de corrélation (min: 1.5)</li>
+                    </ul>
+                    
+                    <h6>Exemple</h6>
+                    <div class="bg-light p-2 rounded small">
+                        <code>{Le Blanc d'Eyenga} → {Paris à tout prix}</code><br>
+                        Support: 15% | Confiance: 72% | Lift: 2.3
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Content-Based -->
+        <div class="col-lg-4">
+            <div class="card h-100 border-primary">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-bullseye"></i> Filtrage par Contenu</h5>
+                    <span class="badge bg-light text-primary">Poids: 35%</span>
+                </div>
+                <div class="card-body">
+                    <h6>Principe</h6>
+                    <p>Recommander des contenus similaires à ceux appréciés, basé sur leurs caractéristiques.</p>
+                    
+                    <h6>Caractéristiques utilisées</h6>
+                    <ul class="small">
+                        <li>Genre (Comédie, Drame, Afrobeat...)</li>
+                        <li>Origine (Cameroun, Nigeria...)</li>
+                        <li>Langue, Année, Artiste/Réalisateur</li>
+                    </ul>
+                    
+                    <h6>Mesure de similarité</h6>
+                    <div class="bg-light p-2 rounded small text-center">
+                        <code>cos(θ) = (A · B) / (||A|| × ||B||)</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- K-Means -->
+        <div class="col-lg-4">
+            <div class="card h-100 border-success">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-people"></i> Clustering K-Means</h5>
+                    <span class="badge bg-light text-success">Poids: 25%</span>
+                </div>
+                <div class="card-body">
+                    <h6>Principe</h6>
+                    <p>Regrouper les utilisateurs similaires et recommander ce que les "voisins" ont aimé.</p>
+                    
+                    <h6>Clusters identifiés (K=5)</h6>
+                    <ol class="small">
+                        <li>🎬 Cinéphiles Camerounais</li>
+                        <li>🎵 Fans d'Afrobeat</li>
+                        <li>🥁 Mélomanes Makossa</li>
+                        <li>🌍 Cinéphiles Internationaux</li>
+                        <li>🔍 Découvreurs</li>
+                    </ol>
+                    
+                    <h6>Distance</h6>
+                    <div class="bg-light p-2 rounded small text-center">
+                        <code>d(Xi, Xj) = √Σ(Xik - Xjk)²</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Processus KDD -->
+    <div class="card mb-5">
+        <div class="card-header bg-secondary text-white"><h4 class="mb-0">📋 Processus KDD (selon le cours)</h4></div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <ol>
+                        <li>Compréhension du domaine d'application</li>
+                        <li>Création du jeu de données cible</li>
+                        <li>Nettoyage et prétraitement (60% du travail)</li>
+                        <li>Réduction et transformation des données</li>
+                        <li>Choix de la tâche de Data Mining</li>
+                    </ol>
+                </div>
+                <div class="col-md-6">
+                    <ol start="6">
+                        <li>Choix de l'algorithme approprié</li>
+                        <li>Découverte des patterns</li>
+                        <li>Évaluation et visualisation</li>
+                        <li>Déploiement des connaissances</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Pondération des actions -->
+    <div class="card">
+        <div class="card-header bg-warning text-dark"><h4 class="mb-0">⚖️ Pondération des Actions Utilisateur</h4></div>
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead><tr><th>Action</th><th>Poids</th><th>Justification</th></tr></thead>
+                <tbody>
+                    <tr><td>Achat</td><td><span class="badge bg-danger">5</span></td><td>Engagement financier maximal</td></tr>
+                    <tr><td>Visionnage complet (>80%)</td><td><span class="badge bg-warning text-dark">4</span></td><td>Contenu apprécié</td></tr>
+                    <tr><td>Ajout aux favoris</td><td><span class="badge bg-warning text-dark">4</span></td><td>Intention de revoir</td></tr>
+                    <tr><td>Note donnée</td><td><span class="badge bg-info">3</span></td><td>Feedback explicite</td></tr>
+                    <tr><td>Partage</td><td><span class="badge bg-info">3</span></td><td>Recommandation sociale</td></tr>
+                    <tr><td>Visionnage partiel</td><td><span class="badge bg-secondary">2</span></td><td>Intérêt modéré</td></tr>
+                    <tr><td>Clic sans suite</td><td><span class="badge bg-light text-dark">1</span></td><td>Simple curiosité</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

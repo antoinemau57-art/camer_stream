@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Inscription - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-5">
+            <div class="card shadow">
+                <div class="card-body p-4">
+                    <div class="text-center mb-4">
+                        <h2><i class="bi bi-film text-danger"></i> {{ app_name }}</h2>
+                        <p class="text-muted">Créer un nouveau compte</p>
+                    </div>
+                    
+                    <form method="POST" action="{{ url_for('auth.register') }}">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">{{ form.nom.label.text }} *</label>
+                            {{ form.nom(class="form-control" + (" is-invalid" if form.nom.errors else ""), placeholder="Jean Nguema") }}
+                            {% for error in form.nom.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">{{ form.email.label.text }} *</label>
+                            {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), placeholder="votre@email.cm") }}
+                            {% for error in form.email.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">{{ form.age.label.text }}</label>
+                                {{ form.age(class="form-control" + (" is-invalid" if form.age.errors else ""), placeholder="25") }}
+                                {% for error in form.age.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">{{ form.sexe.label.text }}</label>
+                                {{ form.sexe(class="form-select" + (" is-invalid" if form.sexe.errors else "")) }}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">{{ form.ville.label.text }}</label>
+                            {{ form.ville(class="form-select" + (" is-invalid" if form.ville.errors else "")) }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">{{ form.password.label.text }} *</label>
+                            {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""), placeholder="••••••••") }}
+                            {% for error in form.password.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                            <small class="text-muted">Minimum 6 caractères</small>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label">{{ form.password2.label.text }} *</label>
+                            {{ form.password2(class="form-control" + (" is-invalid" if form.password2.errors else ""), placeholder="••••••••") }}
+                            {% for error in form.password2.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        
+                        <button type="submit" class="btn btn-success w-100 mb-3">
+                            <i class="bi bi-person-plus"></i> Créer mon compte
+                        </button>
+                    </form>
+                    
+                    <hr>
+                    
+                    <p class="text-center text-muted mb-0">
+                        Déjà un compte ? 
+                        <a href="{{ url_for('auth.login') }}" class="text-danger">Se connecter</a>
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Info bonus -->
+            <div class="card mt-3 bg-success text-white">
+                <div class="card-body text-center">
+                    <i class="bi bi-gift display-6"></i>
+                    <p class="mb-0 mt-2">
+                        <strong>Bonus de bienvenue !</strong><br>
+                        15,000 FCFA offerts à l'inscription
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

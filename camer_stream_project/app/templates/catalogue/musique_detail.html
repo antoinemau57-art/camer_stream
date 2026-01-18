@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}{{ musique.titre }} - {{ musique.artiste }} - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Accueil</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('main.musiques') }}">Musiques</a></li>
+            <li class="breadcrumb-item active">{{ musique.titre }}</li>
+        </ol>
+    </nav>
+    
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center py-5">
+                    <span style="font-size: 8rem;">🎵</span>
+                </div>
+            </div>
+            
+            <div class="card mt-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="h4 text-success mb-0">{{ musique.prix }} FCFA</span>
+                        <span class="text-warning">
+                            {% for i in range(5) %}
+                                {% if i < musique.note_moyenne|int %}<i class="bi bi-star-fill"></i>{% else %}<i class="bi bi-star"></i>{% endif %}
+                            {% endfor %}
+                        </span>
+                    </div>
+                    
+                    {% if current_user.is_authenticated %}
+                        {% if is_purchased %}
+                        <button class="btn btn-success w-100 mb-2"><i class="bi bi-play-fill"></i> Écouter</button>
+                        {% else %}
+                        <button class="btn btn-info w-100 mb-2" onclick="acheter('musique', {{ musique.id }}, {{ musique.prix }})">
+                            <i class="bi bi-cart-plus"></i> Acheter - {{ musique.prix }} FCFA
+                        </button>
+                        {% endif %}
+                        <button class="btn btn-outline-info w-100" onclick="toggleFavori('musique', {{ musique.id }})">
+                            <i class="bi bi-heart{% if is_favorite %}-fill{% endif %}"></i>
+                            {% if is_favorite %}Retirer des favoris{% else %}Ajouter aux favoris{% endif %}
+                        </button>
+                    {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-info w-100">Connectez-vous pour acheter</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-8">
+            <h1>{{ musique.titre }}</h1>
+            <h3 class="text-info">{{ musique.artiste }}</h3>
+            
+            <div class="mb-3">
+                <span class="badge bg-info fs-6">{{ musique.genre }}</span>
+                <span class="badge bg-secondary fs-6">{{ musique.annee }}</span>
+                {% if musique.duree_sec %}
+                <span class="badge bg-dark fs-6">{{ musique.get_duree_formatted() }}</span>
+                {% endif %}
+            </div>
+            
+            <table class="table">
+                <tr><th><i class="bi bi-person"></i> Artiste</th><td>{{ musique.artiste }}</td></tr>
+                <tr><th><i class="bi bi-vinyl"></i> Album</th><td>{{ musique.album or 'Single' }}</td></tr>
+                <tr><th><i class="bi bi-translate"></i> Langue</th><td>{{ musique.langue }}</td></tr>
+                <tr><th><i class="bi bi-star"></i> Note</th><td>{{ musique.note_moyenne }}/5 ({{ musique.nb_notes }} avis)</td></tr>
+            </table>
+            
+            <h4>Description</h4>
+            <p class="lead">{{ musique.description or 'Aucune description disponible.' }}</p>
+        </div>
+    </div>
+    
+    {% if same_artist %}
+    <hr class="my-5">
+    <h3><i class="bi bi-person"></i> Autres titres de {{ musique.artiste }}</h3>
+    <div class="row g-4">
+        {% for m in same_artist %}
+        <div class="col-md-3">
+            <div class="card h-100">
+                <div class="card-img-top text-center py-3 bg-info text-white"><span style="font-size: 3rem;">🎵</span></div>
+                <div class="card-body">
+                    <h6>{{ m.titre }}</h6>
+                    <p class="small text-muted">{{ m.genre }}</p>
+                </div>
+                <div class="card-footer bg-transparent">
+                    <a href="{{ url_for('main.musique_detail', id=m.id) }}" class="btn btn-sm btn-outline-info w-100">Écouter</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function acheter(type, id, prix) {
+    if (confirm('Confirmer l\'achat pour ' + prix + ' FCFA ?')) {
+        fetch('/api/purchase', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({content_type: type, content_id: id})})
+        .then(r => r.json()).then(data => { if (data.success) { alert(data.message); location.reload(); } else { alert('Erreur: ' + data.error); }});
+    }
+}
+function toggleFavori(type, id) {
+    fetch('/api/favorite', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({content_type: type, content_id: id})})
+    .then(r => r.json()).then(data => { if (data.success) location.reload(); });
+}
+</script>
+{% endblock %}

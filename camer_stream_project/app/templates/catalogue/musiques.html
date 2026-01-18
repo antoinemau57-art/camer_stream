@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Musiques - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="bi bi-music-note-beamed text-info"></i> Catalogue Musiques</h1>
+    </div>
+    
+    <!-- Filtres -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-5">
+                    <label class="form-label">Genre</label>
+                    <select name="genre" class="form-select" onchange="this.form.submit()">
+                        <option value="">Tous les genres</option>
+                        {% for genre in genres %}
+                        <option value="{{ genre }}" {% if current_genre == genre %}selected{% endif %}>{{ genre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label">Artiste</label>
+                    <select name="artiste" class="form-select" onchange="this.form.submit()">
+                        <option value="">Tous les artistes</option>
+                        {% for artiste in artistes %}
+                        <option value="{{ artiste }}" {% if current_artiste == artiste %}selected{% endif %}>{{ artiste }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <a href="{{ url_for('main.musiques') }}" class="btn btn-outline-secondary w-100">
+                        <i class="bi bi-x-circle"></i> Reset
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Liste -->
+    <div class="row g-4">
+        {% for musique in musiques.items %}
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 content-card">
+                <div class="card-img-top text-center py-4 bg-info text-white">
+                    <span style="font-size: 4rem;">🎵</span>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title">{{ musique.titre }}</h5>
+                    <p class="card-text text-info fw-bold">{{ musique.artiste }}</p>
+                    <p class="card-text">
+                        <span class="badge bg-info">{{ musique.genre }}</span>
+                        <span class="badge bg-secondary">{{ musique.annee }}</span>
+                    </p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-warning">
+                            <i class="bi bi-star-fill"></i> {{ musique.note_moyenne }}
+                        </span>
+                        <span class="text-success fw-bold">{{ musique.prix }} FCFA</span>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent">
+                    <a href="{{ url_for('main.musique_detail', id=musique.id) }}" class="btn btn-info w-100">
+                        <i class="bi bi-play-circle"></i> Écouter
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12">
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i> Aucune musique trouvée.
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Pagination -->
+    {% if musiques.pages > 1 %}
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if musiques.has_prev %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('main.musiques', page=musiques.prev_num, genre=current_genre, artiste=current_artiste) }}">Précédent</a>
+            </li>
+            {% endif %}
+            {% for page_num in musiques.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                {% if page_num %}
+                <li class="page-item {% if page_num == musiques.page %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('main.musiques', page=page_num, genre=current_genre, artiste=current_artiste) }}">{{ page_num }}</a>
+                </li>
+                {% else %}
+                <li class="page-item disabled"><span class="page-link">...</span></li>
+                {% endif %}
+            {% endfor %}
+            {% if musiques.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('main.musiques', page=musiques.next_num, genre=current_genre, artiste=current_artiste) }}">Suivant</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}
